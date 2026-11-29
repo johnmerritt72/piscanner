@@ -1,0 +1,4 @@
+# The ntfy topic works like a password, so it lives only on the Pi
+ntfy_topic.txt
+__pycache__/
+images/samples/

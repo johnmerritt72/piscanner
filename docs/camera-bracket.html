@@ -1,0 +1,459 @@
+<title>Scanner Camera Bracket</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: workshop drawing. Full-width 3D viewport beside a narrow spec column; stacks on phones. */
+:root {
+  --bg: #f3f4f2;
+  --panel: #ffffff;
+  --ink: #1d2226;
+  --muted: #5d666d;
+  --line: #d5d9d6;
+  --accent: #c2611f;      /* layout-fluid orange: dimension callouts */
+  --ok: #2f7d4f;
+  --warn: #b3261e;
+  --scene: #e9ebe8;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15191c; --panel: #1d2226; --ink: #e6e9e7; --muted: #9aa3a9; --line: #333b40;
+    --accent: #f0904e; --ok: #6cc391; --warn: #ff8a80; --scene: #20262a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15191c; --panel: #1d2226; --ink: #e6e9e7; --muted: #9aa3a9; --line: #333b40;
+  --accent: #f0904e; --ok: #6cc391; --warn: #ff8a80; --scene: #20262a; color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 16px;
+  box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: inherit; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 12px; }
+h1 { font-family: var(--font-display); font-weight: 600; font-size: 22px; margin: 0; text-wrap: balance; }
+header p { margin: 0; color: var(--muted); max-width: 72ch; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+.viewport {
+  position: relative; background: var(--scene); border: 1px solid var(--line); border-radius: 6px;
+  height: min(72vh, 640px); min-height: 360px; overflow: hidden;
+}
+#scene, #labels { position: absolute; inset: 0; }
+#labels { pointer-events: none; }
+.views { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+.views button {
+  font: 500 12px var(--font-body); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 4px; padding: 5px 10px; cursor: pointer;
+}
+.views button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.views button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { position: absolute; bottom: 8px; left: 10px; right: 10px; font-size: 12px; color: var(--muted); z-index: 2; }
+.dim {
+  font: 500 12px var(--font-mono); color: var(--accent); background: var(--panel);
+  border: 1px solid var(--accent); border-radius: 3px; padding: 1px 5px; white-space: nowrap;
+}
+.tag { font: 500 11px var(--font-body); color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; white-space: nowrap; }
+aside { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+section.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+h2 { font: 600 12px var(--font-body); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { display: flex; justify-content: space-between; gap: 8px; font-weight: 500; }
+.field output { font-family: var(--font-mono); color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+select { font: 14px var(--font-body); padding: 4px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); }
+dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; }
+dt { color: var(--muted); }
+dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.status { font-size: 13px; padding: 6px 8px; border-radius: 4px; border: 1px solid currentColor; }
+.status.ok { color: var(--ok); }
+.status.warn { color: var(--warn); }
+#fill { width: 100%; height: auto; display: block; }
+.cut { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.note { font-size: 12px; color: var(--muted); margin: 0; }
+</style>
+
+<header>
+  <h1>Scanner Camera Bracket</h1>
+  <p>A single piece of 1.5" aluminium angle bolted to the projector wall carries the Pi camera, M12 lens and spacer rings. Drag to orbit, scroll to zoom. The sliders move the camera to where the lens focuses on the film and check that it fits.</p>
+</header>
+
+<div class="layout">
+  <div class="viewport">
+    <div class="views" role="group" aria-label="Camera view">
+      <button type="button" data-view="front" aria-pressed="true">Front (as in your photo)</button>
+      <button type="button" data-view="top" aria-pressed="false">Top</button>
+      <button type="button" data-view="iso" aria-pressed="false">3/4</button>
+      <button type="button" id="dimsToggle" aria-pressed="true">Dimensions on</button>
+    </div>
+    <div id="scene"></div>
+    <div id="labels"></div>
+    <div class="hint">The projector casing and film are approximate. All sizes in mm.</div>
+  </div>
+
+  <aside>
+    <section class="card" aria-labelledby="optics-h">
+      <h2 id="optics-h">Lens setup</h2>
+      <div class="field">
+        <label for="zoom">Zoom (focal length) <output id="zoomOut"></output></label>
+        <input type="range" id="zoom" min="9" max="22" step="0.5" value="18">
+      </div>
+      <div class="field">
+        <label for="spacer">Spacer rings</label>
+        <select id="spacer">
+          <option value="0">None</option>
+          <option value="7" selected>7 mm</option>
+          <option value="10">10 mm</option>
+          <option value="17">7 + 10 = 17 mm</option>
+        </select>
+      </div>
+      <svg id="fill" viewBox="0 0 220 165" role="img" aria-label="How the Super 8 frame fills the camera sensor"></svg>
+      <dl>
+        <dt>Magnification</dt><dd id="magOut"></dd>
+        <dt>Frame fills sensor width</dt><dd id="fillOut"></dd>
+        <dt>Lens to film</dt><dd id="wdOut"></dd>
+        <dt>Back of bracket to film</dt><dd id="stackOut"></dd>
+      </dl>
+      <div id="status" class="status ok" role="status"></div>
+      <div id="fit" class="status ok" role="status"></div>
+    </section>
+
+    <section class="card" aria-labelledby="room-h">
+      <h2 id="room-h">Your measurements</h2>
+      <div class="field">
+        <label for="room">Wall's left edge to projector front <output id="roomOut"></output></label>
+        <input type="range" id="room" min="90" max="150" step="1" value="120">
+      </div>
+      <div class="field">
+        <label for="depth">Film behind projector front <output id="depthOut"></output></label>
+        <input type="range" id="depth" min="0" max="40" step="1" value="15">
+      </div>
+      <div class="field">
+        <label for="yoff">Lens centre above board's lower holes <output id="yoffOut"></output></label>
+        <input type="range" id="yoff" min="6" max="16" step="0.5" value="10">
+      </div>
+      <p class="note">120 mm is read from your tape-measure photo. Measure the other two: how far the film sits inside the projector front, and the lens position on your camera board.</p>
+    </section>
+
+    <section class="card" aria-labelledby="adj-h">
+      <h2 id="adj-h">Slot adjustments</h2>
+      <div class="field">
+        <label for="height">Lens height vs. film gate <output id="heightOut"></output></label>
+        <input type="range" id="height" min="-8" max="8" step="0.5" value="0">
+      </div>
+      <div class="field">
+        <label for="wall">Lens centre from wall <output id="wallOut"></output></label>
+        <input type="range" id="wall" min="28" max="32" step="0.25" value="30">
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="cut-h">
+      <h2 id="cut-h">Cut list</h2>
+      <ol class="cut" id="cutList"></ol>
+      <p class="note">The optics numbers are a thin-lens estimate. They assume the lens's own focus adds about 3 mm of extension, which matches your current 60% frame fill. Use them to choose rings, then confirm on the live preview.</p>
+    </section>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/renderers/CSS2DRenderer.js"></script>
+<script>
+(function () {
+  // Units: millimetres. Axes: x runs along the lens toward the film (film plane at x = 0),
+  // y is up (centre of the film gate at y = 0), z comes out of the projector wall (wall at z = 0).
+  const SENSOR_W = 3.674, SENSOR_H = 2.738;   // OV5647 active area
+  const FRAME_W = 5.79, FRAME_H = 4.01;       // Super 8 frame
+  const BASE_EXT = 3;                         // extension the lens's own focus already gives (estimate)
+  const GATE_Z = 30;                          // film frame centre, out from the wall
+  const LENS_LEN = 30, HOLDER_H = 10, BOARD_T = 1.2, STANDOFF = 5;
+  const ANGLE_LEG = 38, ANGLE_T = 3.2, ANGLE_LEN = 50;   // 1.5" x 1.5" x 1/8" angle, 50 mm long
+  const CAM_PLATE_T = 3.2, CAM_PLATE_H = 38;             // 1" x 1/8" flat bar, 38 mm long
+  const CAM_SCREWS = [6, 20];                            // tapped M3 holes, mm up from the plate's bottom
+  const CAM_SCREW_DZ = -4;                               // 4 mm off-centre, toward the wall
+  const UP_SLOT_W = 8, UP_SLOT_LEN = 34;                 // oversized slot in the upright
+  const WALL_SLOT_LEN = 18, WALL_SLOT_GAP = 30;          // focus slots in the wall leg
+
+  const el = id => document.getElementById(id);
+  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  const host = el('scene'), labelHost = el('labels');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  host.appendChild(renderer.domElement);
+  const labelRenderer = new THREE.CSS2DRenderer();
+  labelHost.appendChild(labelRenderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x445055, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+  sun.position.set(-150, 300, 400);
+  scene.add(sun);
+
+  const mat = {
+    alu: new THREE.MeshStandardMaterial({ color: 0xc3c8cc, metalness: 0.55, roughness: 0.38 }),
+    slot: new THREE.MeshStandardMaterial({ color: 0x23282c, roughness: 0.9 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0xa7acae, roughness: 0.85 }),
+    casing: new THREE.MeshStandardMaterial({ color: 0x2f3336, roughness: 0.7, metalness: 0.2 }),
+    board: new THREE.MeshStandardMaterial({ color: 0x1e6b45, roughness: 0.6 }),
+    black: new THREE.MeshStandardMaterial({ color: 0x151719, roughness: 0.5, metalness: 0.3 }),
+    ring: new THREE.MeshStandardMaterial({ color: 0x8a8f94, metalness: 0.8, roughness: 0.3 }),
+    film: new THREE.MeshStandardMaterial({ color: 0xc9a04a, transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+    frame: new THREE.MeshBasicMaterial({ color: 0xfff1c9, side: THREE.DoubleSide }),
+    brass: new THREE.MeshStandardMaterial({ color: 0xb79a55, metalness: 0.7, roughness: 0.35 }),
+    beam: new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.18, depthWrite: false })
+  };
+
+  function box(w, h, d, m, x, y, z) {   // centre-positioned box: w along x, h along y, d along z
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+    mesh.position.set(x, y, z);
+    return mesh;
+  }
+  function cylX(r, len, m, x0, y, z, seg) {   // cylinder along +x starting at x0
+    const g = new THREE.CylinderGeometry(r, r, len, seg || 32);
+    g.rotateZ(Math.PI / 2);
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.set(x0 + len / 2, y, z);
+    return mesh;
+  }
+  function cylZ(r, len, m, x, y, z0) {        // cylinder along +z starting at z0
+    const g = new THREE.CylinderGeometry(r, r, len, 6);
+    g.rotateX(Math.PI / 2);
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.set(x, y, z0 + len / 2);
+    return mesh;
+  }
+  function label(text, cls, x, y, z, group) {
+    const div = document.createElement('div');
+    div.className = cls;
+    div.textContent = text;
+    const obj = new THREE.CSS2DObject(div);
+    obj.position.set(x, y, z);
+    group.add(obj);
+  }
+  function dimLine(a, b, group) {
+    const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+    group.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: new THREE.Color(css('--accent')) })));
+  }
+  const fmt = v => (Math.round(v * 10) / 10).toString();
+
+  const world = new THREE.Group();
+  scene.add(world);
+  const dims = new THREE.Group();
+  scene.add(dims);
+
+  const state = { f: 18, s: 7, dh: 0, w: 30, yoff: 10, room: 120, depth: 15, dims: true };
+
+  function optics() {
+    const e = BASE_EXT + state.s;          // lens extension beyond infinity focus
+    const m = e / state.f;                 // magnification
+    const u = state.f * (1 + 1 / m);       // lens-to-film distance (thin lens)
+    return { e, m, u, fill: FRAME_W * m / SENSOR_W };
+  }
+
+  function build() {
+    world.clear();
+    dims.clear();
+    const o = optics();
+
+    // ---- Surroundings: projector wall (with its left edge), casing with the gate opening, film
+    const edgeX = -(state.room + state.depth);
+    world.add(box(160 - edgeX, 180, 2, mat.wall, (edgeX + 160) / 2, 10, -1));
+    const front = -state.depth, cw = 70, open = 26;
+    world.add(box(cw, 90 - open / 2, 70, mat.casing, front + cw / 2, open / 2 + (90 - open / 2) / 2, 35));
+    world.add(box(cw, 70 - open / 2, 70, mat.casing, front + cw / 2, -open / 2 - (70 - open / 2) / 2, 35));
+    world.add(box(cw, open, 70 - (GATE_Z + open / 2), mat.casing, front + cw / 2, 0, (GATE_Z + open / 2 + 70) / 2));
+    world.add(box(cw, open, GATE_Z - open / 2, mat.casing, front + cw / 2, 0, (GATE_Z - open / 2) / 2));
+    world.add(box(0.3, 120, 8, mat.film, 0.5, 0, GATE_Z));
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(FRAME_W, FRAME_H), mat.frame);
+    frame.rotation.y = -Math.PI / 2;
+    frame.position.set(0.2, 0, GATE_Z);
+    world.add(frame);
+
+    // ---- Camera stack, from the lens back to the upright
+    const lensY = state.dh, lensZ = state.w;
+    const lensFront = -o.u;
+    const lensBack = lensFront - LENS_LEN;
+    const ringBack = lensBack - state.s;
+    const holderBack = ringBack - HOLDER_H;
+    const boardBack = holderBack - BOARD_T;
+    const plateBack = boardBack - STANDOFF - CAM_PLATE_T;   // = film-side face of the upright
+    const ux = plateBack;
+    const bracketBack = ux - ANGLE_T - 4;                   // screw heads behind the upright
+
+    // Angle bracket, fixed at the nominal height (lens centred on the gate)
+    const lowerHoleY0 = -state.yoff;
+    const plateBottom0 = lowerHoleY0 - 2 - (CAM_PLATE_H - 26);
+    const midY = plateBottom0 + (CAM_SCREWS[0] + CAM_SCREWS[1]) / 2;   // bracket centre height
+    world.add(box(ANGLE_T, ANGLE_LEN, ANGLE_LEG, mat.alu, ux - ANGLE_T / 2, midY, ANGLE_LEG / 2));            // upright
+    world.add(box(ANGLE_LEG, ANGLE_LEN, ANGLE_T, mat.alu, ux - ANGLE_T + ANGLE_LEG / 2, midY, ANGLE_T / 2));  // wall leg
+    // Focus slots in the wall leg, with screws into the wall
+    const wallSlotX = ux - ANGLE_T + 22;
+    [-WALL_SLOT_GAP / 2, WALL_SLOT_GAP / 2].forEach(dy => {
+      world.add(box(WALL_SLOT_LEN + 3.4, 3.4, ANGLE_T + 0.4, mat.slot, wallSlotX, midY + dy, ANGLE_T / 2));
+      world.add(cylZ(2.8, 2, mat.ring, wallSlotX, midY + dy, ANGLE_T));
+    });
+    // Oversized vertical slot in the upright (height, plus a little wall distance)
+    world.add(box(ANGLE_T + 0.4, UP_SLOT_LEN, UP_SLOT_W, mat.slot, ux - ANGLE_T / 2, midY, GATE_Z + CAM_SCREW_DZ));
+
+    // Camera plate, moved by the height and wall-distance adjustments
+    const lowerHoleY = lensY - state.yoff;
+    const boardBottom = lowerHoleY - 2;
+    const plateBottom = boardBottom - (CAM_PLATE_H - 26);
+    world.add(box(CAM_PLATE_T, CAM_PLATE_H, 25, mat.alu, ux + CAM_PLATE_T / 2, plateBottom + CAM_PLATE_H / 2, lensZ));
+    CAM_SCREWS.forEach(up => {
+      // Screw from behind the upright, through a fender washer, into the tapped plate
+      world.add(cylX(5, 1, mat.ring, ux - ANGLE_T - 1, plateBottom + up, lensZ + CAM_SCREW_DZ, 24));
+      world.add(cylX(2.8, 2.5, mat.ring, ux - ANGLE_T - 3.5, plateBottom + up, lensZ + CAM_SCREW_DZ, 6));
+    });
+    [lowerHoleY, lowerHoleY + 12.5].forEach(hy => [-10.5, 10.5].forEach(dz =>
+      world.add(cylX(1.6, STANDOFF, mat.brass, ux + CAM_PLATE_T, hy, lensZ + dz, 6))));
+    world.add(box(BOARD_T, 24, 25, mat.board, boardBack + BOARD_T / 2, boardBottom + 12, lensZ));
+    world.add(box(HOLDER_H, 15, 15, mat.black, holderBack + HOLDER_H / 2, lensY, lensZ));
+    if (state.s > 0) {
+      world.add(cylX(6.5, state.s, mat.ring, ringBack, lensY, lensZ));
+      if (state.s === 17) world.add(cylX(6.7, 0.6, mat.slot, ringBack + 10, lensY, lensZ));
+    }
+    world.add(cylX(7.5, LENS_LEN * 0.55, mat.black, lensBack, lensY, lensZ));
+    world.add(cylX(8.5, LENS_LEN * 0.45, mat.black, lensBack + LENS_LEN * 0.55, lensY, lensZ));
+    const beamLen = Math.max(0.1, -lensFront);
+    const beam = new THREE.CylinderGeometry(6, 2.5, beamLen, 24, 1, true);
+    beam.rotateZ(Math.PI / 2);
+    const beamMesh = new THREE.Mesh(beam, mat.beam);
+    beamMesh.position.set(lensFront + beamLen / 2, lensY / 2, (lensZ + GATE_Z) / 2);
+    world.add(beamMesh);
+
+    // ---- Labels and dimensions
+    if (state.dims) {
+      label('Film gate', 'tag', 0, 24, GATE_Z, dims);
+      label("Wall's left edge", 'tag', edgeX + 4, 92, 0, dims);
+      label('1.5" angle, 50 long', 'tag', ux - 2, midY + ANGLE_LEN / 2 + 4, ANGLE_LEG, dims);
+      label('Camera plate', 'tag', ux + 2, plateBottom - 5, lensZ + 14, dims);
+      dimLine(new THREE.Vector3(lensFront, lensY + 16, lensZ), new THREE.Vector3(0, lensY + 16, lensZ), dims);
+      label('≈ ' + Math.round(o.u) + ' mm lens to film', 'dim', lensFront / 2, lensY + 20, lensZ, dims);
+      dimLine(new THREE.Vector3(bracketBack, midY - ANGLE_LEN / 2 - 8, 0), new THREE.Vector3(0, midY - ANGLE_LEN / 2 - 8, 0), dims);
+      label(Math.round(-bracketBack) + ' mm bracket to film', 'dim', bracketBack / 2, midY - ANGLE_LEN / 2 - 12, 0, dims);
+      dimLine(new THREE.Vector3(lensBack - 2, lensY - 18, 0), new THREE.Vector3(lensBack - 2, lensY - 18, lensZ), dims);
+      label(fmt(state.w) + ' mm from wall', 'dim', lensBack - 2, lensY - 22, lensZ / 2, dims);
+      if (state.s > 0) label(state.s + ' mm rings', 'tag', ringBack + state.s / 2, lensY - 12, lensZ + 10, dims);
+    }
+    updatePanel(o, -bracketBack, state.room + state.depth);
+    return { bracketBack };
+  }
+
+  // ---- Side panel: readouts, frame-on-sensor sketch, cut list
+  function updatePanel(o, need, have) {
+    el('zoomOut').textContent = state.f + ' mm';
+    el('heightOut').textContent = (state.dh > 0 ? '+' : '') + state.dh + ' mm';
+    el('wallOut').textContent = state.w + ' mm';
+    el('yoffOut').textContent = state.yoff + ' mm';
+    el('roomOut').textContent = state.room + ' mm';
+    el('depthOut').textContent = state.depth + ' mm';
+    el('magOut').textContent = o.m.toFixed(2) + '×';
+    el('fillOut').textContent = Math.round(o.fill * 100) + '%';
+    el('wdOut').textContent = '≈ ' + Math.round(o.u) + ' mm';
+    el('stackOut').textContent = '≈ ' + Math.round(need) + ' mm';
+
+    const st = el('status');
+    let msg, ok = true;
+    if (o.fill > 1.0) { msg = 'The frame is larger than the sensor and its edges will be cut off. Use a shorter ring or zoom out.'; ok = false; }
+    else if (o.u < 15) { msg = 'The lens would almost touch the film. Use a longer zoom setting for more room.'; ok = false; }
+    else if (o.fill < 0.75) { msg = 'The frame fills only part of the picture. Add a ring or zoom in for more detail.'; ok = false; }
+    else msg = 'Good fit: the frame nearly fills the picture with a little margin.';
+    st.textContent = msg;
+    st.className = 'status ' + (ok ? 'ok' : 'warn');
+
+    const fit = el('fit');
+    const spare = have - need;
+    if (spare >= 5) { fit.textContent = 'Fits on the wall, with ' + Math.round(spare) + ' mm to spare.'; fit.className = 'status ok'; }
+    else if (spare >= 0) { fit.textContent = 'Fits, but only just (' + Math.round(spare) + ' mm to spare).'; fit.className = 'status warn'; }
+    else { fit.textContent = 'Runs ' + Math.round(-spare) + ' mm past the wall\'s left edge. Use a shorter zoom setting, or let the bracket overhang.'; fit.className = 'status warn'; }
+
+    // Sensor (box) vs. projected frame; slot misalignment shows as an offset
+    const svg = el('fill');
+    const scale = 52, cx = 110, cy = 82;
+    const sw = SENSOR_W * scale, sh = SENSOR_H * scale;
+    const fw = FRAME_W * o.m * scale, fh = FRAME_H * o.m * scale;
+    const offZ = (GATE_Z - state.w) * o.m * scale, offY = state.dh * o.m * scale;
+    const accent = css('--accent'), ink = css('--ink'), muted = css('--muted'), line = css('--line');
+    svg.innerHTML =
+      '<defs><clipPath id="sens"><rect x="' + (cx - sw / 2) + '" y="' + (cy - sh / 2) + '" width="' + sw + '" height="' + sh + '"/></clipPath></defs>' +
+      '<rect x="' + (cx - sw / 2) + '" y="' + (cy - sh / 2) + '" width="' + sw + '" height="' + sh + '" fill="' + line + '" stroke="' + ink + '" stroke-width="1.5"/>' +
+      '<rect clip-path="url(#sens)" x="' + (cx - fw / 2 + offZ) + '" y="' + (cy - fh / 2 + offY) + '" width="' + fw + '" height="' + fh + '" fill="' + accent + '" fill-opacity="0.35" stroke="' + accent + '" stroke-width="1.5"/>' +
+      '<text x="' + (cx - sw / 2) + '" y="' + (cy - sh / 2 - 6) + '" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="' + muted + '">Camera sensor</text>' +
+      '<text x="' + (cx + sw / 2) + '" y="' + (cy + sh / 2 + 14) + '" text-anchor="end" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="' + accent + '">Super 8 frame</text>';
+
+    el('cutList').innerHTML = [
+      '<li><b>Wall bracket:</b> 1.5" × 1.5" × 1/8" aluminium angle, cut 50 mm long. One leg screws flat to the projector wall and the other sticks straight out from it.</li>',
+      '<li><b>Wall leg:</b> two horizontal slots, 18 mm long and 30 mm apart, centred 22 mm from the corner. They let the camera slide toward or away from the film. Fasten with M3 screws, with nuts behind the wall if you can reach it, or tap M3 threads into the wall.</li>',
+      '<li><b>Upright leg:</b> one vertical slot, 8 mm wide by 34 mm long, centred along the 50 mm length and 26 mm out from the wall. It sets the height, plus about ±2 mm of distance from the wall.</li>',
+      '<li><b>Camera plate:</b> 1" × 1/8" flat bar, 38 mm long. Two tapped M3 holes, 6 and 20 mm up from the bottom edge, 4 mm off-centre toward the wall. Four board holes at the board\'s own spacing (21 × 12.5 mm on most boards), the lower pair 14 mm up from the bottom edge, countersunk from the back.</li>',
+      '<li><b>Hardware:</b> two M3 × 8 screws with fender washers for the upright slot (short enough not to reach the board), M3 screws for the wall, flat-head M2 screws with four 5 mm standoffs for the board, and lens-holder screws about 8 mm longer than the originals. An M3 tap for the camera plate.</li>'
+    ].join('');
+  }
+
+  // ---- Views
+  function setView(name) {
+    const r = build();
+    const midX = r.bracketBack / 2;
+    controls.target.set(midX, 0, 25);
+    const span = Math.max(200, -r.bracketBack + 90);
+    if (name === 'front') camera.position.set(midX, 10, span * 1.3);
+    else if (name === 'top') camera.position.set(midX, span * 1.35, 30.01);
+    else camera.position.set(midX - span * 0.55, span * 0.55, span * 0.95);
+    controls.update();
+    document.querySelectorAll('.views button[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === name)));
+  }
+
+  function bind(id, key) {
+    el(id).addEventListener('input', e => { state[key] = Number(e.target.value); build(); });
+  }
+  bind('zoom', 'f'); bind('spacer', 's'); bind('height', 'dh'); bind('wall', 'w');
+  bind('yoff', 'yoff'); bind('room', 'room'); bind('depth', 'depth');
+  el('dimsToggle').addEventListener('click', e => {
+    state.dims = !state.dims;
+    e.currentTarget.setAttribute('aria-pressed', String(state.dims));
+    e.currentTarget.textContent = state.dims ? 'Dimensions on' : 'Dimensions off';
+    build();
+  });
+  document.querySelectorAll('.views button[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+
+  function applyTheme() {
+    scene.background = new THREE.Color(css('--scene'));
+    build();
+  }
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  if (mq.addEventListener) mq.addEventListener('change', applyTheme);
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h);
+    labelRenderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(host);
+
+  scene.background = new THREE.Color(css('--scene'));
+  resize();
+  setView('front');
+  (function loop() {
+    controls.update();
+    renderer.render(scene, camera);
+    labelRenderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>

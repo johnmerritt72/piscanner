@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Film Scanner
+Comment=Start the Super 8 film scanner
+Icon=camera-photo
+Path=/home/piscanner
+Exec=lxterminal --working-directory=/home/piscanner --title="Film Scanner" -e bash -c "python3 scanner.py; echo; read -p 'Scanner closed. Press Enter to close this window.'"
+Terminal=false
